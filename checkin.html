@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-In - SATS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">SATS</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="signup.html">Sign Up</a>
+                <a href="checkin.html">Check-In</a>
+                <a href="history.html">Attendance</a>
+                <a href="calendar.html">Calendar</a>
+                <a href="contact.html">Contact Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+            <div class="form-card">
+                <h2 style="text-align: center; margin-bottom: 0.5rem;">Mark Attendance</h2>
+                <p style="text-align: center; margin-bottom: 2rem;">Current Session: Advanced Web Programming</p>
+
+                <form id="checkinForm">
+                    <div class="form-group">
+                        <label for="classCode">Class Code</label>
+                        <input type="text" id="classCode" class="form-control" required placeholder="CSE...">
+                        <small
+                            style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                            Code provided by your instructor
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="securityAnswer">Security Question: What is today's lecture topic?</label>
+                        <input type="text" id="securityAnswer" class="form-control" required
+                            placeholder="e.g. JavaScript DOM">
+                    </div>
+
+                    <div id="userInfoDisplay"
+                        style="margin-bottom: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: var(--radius); border: 1px solid var(--border-color); display: none;">
+                        <p style="margin: 0; font-size: 0.9rem;">Checking in as: <strong id="userNameSpan"></strong></p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Check In</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 SATS - New Mansoura University. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Check for logged-in user
+        const userData = Storage.getSession('sats_user');
+        if (userData && userData.fullname) {
+            document.getElementById('userInfoDisplay').style.display = 'block';
+            document.getElementById('userNameSpan').textContent = userData.fullname;
+        }
+
+        document.getElementById('checkinForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const classCode = document.getElementById('classCode').value;
+            const securityAnswer = document.getElementById('securityAnswer').value;
+
+            if (!classCode || !securityAnswer) return;
+
+            // Logic to save attendance
+            const now = new Date();
+            const record = {
+                id: Date.now(), // unique ID
+                date: now.toLocaleDateString(),
+                rawDate: now.toISOString().split('T')[0], // for easy sorting/calendar
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                classCode: classCode,
+                status: 'Present',
+                topic: securityAnswer
+            };
+
+            // Get existing records
+            const existingRecords = Storage.getLocal('sats_attendance') || [];
+            existingRecords.push(record);
+
+            Storage.setLocal('sats_attendance', existingRecords);
+
+            alert('Attendance Marked Successfully!');
+            window.location.href = 'history.html';
+        });
+    </script>
+</body>
+
+</html>
